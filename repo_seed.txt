@@ -1,0 +1,125 @@
+# opal_play_of_color — REPO SEED
+
+## Type
+Spectral generator (Voronoi domains + per-pixel Bragg). Gemstone structural color.
+
+## The Physics
+
+### Bragg's Law
+```
+2·d·sin(θ) = m·λ
+```
+- d = spacing between lattice planes (nm)
+- θ = angle between incident light and lattice planes (from normal)
+- m = diffraction order (typically 1 for visible)
+- λ = wavelength that constructively diffracts (nm)
+
+For a given d and θ, the diffracted wavelength is:
+```
+λ = 2·d·sin(θ) / m
+```
+
+### Opal (Silica Sphere Packing)
+- Close-packed spheres of SiO₂ (amorphous silica), ~150–350nm diameter
+- Face-centered cubic (FCC) or hexagonal close-packed (HCP) arrangement
+- d = sphere diameter × sqrt(2/3) for FCC {111} planes
+- Colors: blue (d≈150nm, small angles) → green (d≈220nm) → red (d≈350nm, large angles)
+- "Precious opal" has domains of similar sphere size (ordered) → play of color
+- "Common opal" has disordered spheres → no play of color (milky)
+
+### Labradorite (Lamellar Interference)
+- Alternating lamellae of two feldspar compositions (Na-rich and Ca-rich)
+- Lamellar thickness d ≈ 100–150nm
+- Interference between reflections from adjacent lamellae
+- Schiller: broad blue-gold sweep as angle changes
+- Different mechanism from Bragg: thin-film-like but in bulk
+
+### Nacre (Mother-of-Pearl)
+- Stacked aragonite (CaCO₃) platelets, d ≈ 250–300nm, separated by organic matrix
+- Multilayer interference: reflections from many layers add coherently
+- Soft pastel colors due to broad spectral response
+- Highly iridescent, angle-dependent
+
+### Boulder Opal
+- Opal veins in dark ironstone matrix (iron oxide)
+- The dark body makes the play-of-color more vivid (higher contrast)
+- Veins are often thin, following rock fractures
+
+## Domain Field (Voronoi)
+
+Each Voronoi cell is a "domain" — a region of uniform sphere packing.
+- Cell center: random position
+- Cell parameters: sphere_spacing d (150–350nm), orientation (random 3D rotation), lattice_type (FCC/HCP)
+- Color at a point: determined by which domain it falls into, then Bragg's law for that domain
+- Domain boundaries: abrupt color changes (the "patchy" look of opal)
+
+## Per-Pixel Algorithm
+
+For each pixel:
+1. Determine which Voronoi cell (domain) the pixel falls into
+2. Get domain parameters: d, orientation, lattice_type
+3. Compute viewing angle θ relative to the domain's lattice planes
+4. Solve Bragg's law: λ = 2·d·sin(θ)/m for visible λ
+5. If λ is in [380, 700]nm, the domain "flashes" with that color
+6. Add glassy specular reflection (all wavelengths, angle-dependent)
+7. Composite onto body tone (black/white/crystal)
+
+For labradorite:
+1. Use lamellar interference instead of Bragg
+2. I = I₀·cos²(2π·d·n·cos(θ)/λ) for two-beam interference
+3. Broad spectral response creates schiller sweep
+
+For nacre:
+1. Multilayer: sum reflections from N layers with phase shift
+2. I = I₀·|Σ e^(i·2π·2·d·n·cos(θ)/λ · j)|² for j=1..N
+
+## Key Equations
+
+### Opal Bragg Wavelength
+```
+λ_peak = 2·d·n_eff·sin(θ)
+```
+- n_eff ≈ 1.44 (effective refractive index of opal, silica + air voids)
+- For normal incidence (θ=90° to planes): λ = 2·d·n_eff
+- For d=200nm: λ ≈ 576nm (green) at normal incidence
+
+### Labradorite Interference
+```
+I(λ, θ) = I₀·cos²(π·2·d·n·cos(θ)/λ)
+```
+- n ≈ 1.55 (feldspar average)
+- For d=125nm, θ=45°: λ_peak ≈ 550nm (green) → 2nd order: 275nm (UV, invisible)
+- So typically 1st-order visible, 2nd-order UV
+
+### Nacre Multilayer
+```
+R = |r·(1 - e^(i·2·δ·N))/(1 - r²·e^(i·2·δ·N))|²
+```
+- δ = 2π·d·n·cos(θ)/λ
+- N = number of layers (~10–30)
+- r = Fresnel reflection coefficient at interface
+
+## Parameters
+
+| Parameter | Range | Default | Description |
+|-----------|-------|---------|-------------|
+| domain_scale | 0.01–0.1 | 0.03 | Voronoi cell size |
+| sphere_spacing | 150–350nm | 220 | Opal sphere diameter |
+| body_tone | black/white/crystal | black | Background color |
+| angle_drive | mouse/time/auto | mouse | Viewing angle control |
+| mechanism | opal/labradorite/nacre | opal | Structural color mechanism |
+| specular_strength | 0–1 | 0.3 | Glassy surface reflection |
+| domain_randomness | 0–1 | 0.5 | How much d varies between domains |
+
+## Aesthetic Regimes
+
+1. **black_opal**: Vivid spectral flecks on dark body, flashing as mouse moves. Domains are small (0.02), spacing varies 150–300nm. High contrast, jewel-like.
+2. **labradorite_flash**: Broad blue-gold schiller sweeping across surface. Domains are larger, oriented similarly. The sweep is smooth, not patchy.
+3. **nacre_shell**: Soft pastel sheen, gentle color shifts. Domains are layered, not cellular. Colors are desaturated, ethereal.
+4. **opal_macro**: Extreme close-up of color domains. Individual Voronoi cells visible, each flashing different colors. Slow angle shift. The "cellular" beauty of opal.
+
+## Visual Targets
+- Black opal: dark body (#0a0a0a), vivid spectral flecks (red, green, blue), high contrast, patchy domains
+- Labradorite: dark gray body, sweeping blue-gold band, metallic sheen, smooth transition
+- Nacre: white/pale body, soft pink-blue-green iridescence, pearlescent gloss
+- Boulder opal: dark brown matrix, thin opal veins with vivid color, natural fracture patterns

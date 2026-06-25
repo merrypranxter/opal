@@ -1,0 +1,7 @@
+node_modules/
+.DS_Store
+*.log
+dist/
+.cache/
+# the seed archive — the repo is now the unpacked, fleshed-out version
+opal_play_of_color.zip

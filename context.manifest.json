@@ -1,0 +1,44 @@
+{
+  "repo": "opal_play_of_color",
+  "type": "spectral_generator",
+  "domain": "structural_color",
+  "description": "Gemstone structural color: opal (Bragg), labradorite (lamellar), nacre (multilayer). Voronoi domains + per-pixel Bragg. Consumes voronoi_systems.",
+  "batch": "color_lab_lane1",
+  "consumes": [
+    "spectral_color",
+    "voronoi_systems"
+  ],
+  "consumed_by": [],
+  "archetype": "VORONOI_DOMAIN",
+  "tech_stack": [
+    "webgl2",
+    "glsl",
+    "vanilla_js",
+    "spectral_integration",
+    "voronoi"
+  ],
+  "physics_pillars": [
+    "bragg_diffraction",
+    "lamellar_interference",
+    "multilayer_interference",
+    "structural_color"
+  ],
+  "keywords": [
+    "opal",
+    "labradorite",
+    "nacre",
+    "play_of_color",
+    "bragg",
+    "structural_color",
+    "gemstone"
+  ],
+  "canon": {
+    "fbo_ping_pong": false,
+    "additive_blend": true,
+    "1d_ramp": "spectral_color.js",
+    "post_finisher": true
+  },
+  "priority": 3,
+  "difficulty": "medium",
+  "status": "briefed"
+}
