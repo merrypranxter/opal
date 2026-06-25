@@ -65,8 +65,9 @@ export function spectrumToRGB(spd, step = 5) {
  */
 export function buildSpectralRamp(width = 256) {
   const data = new Uint8Array(width * 4);
+  const denom = width > 1 ? width - 1 : 1;   // guard width=1 against /0 -> NaN
   for (let i = 0; i < width; i++) {
-    const nm = LAMBDA_MIN + (LAMBDA_MAX - LAMBDA_MIN) * (i / (width - 1));
+    const nm = LAMBDA_MIN + (LAMBDA_MAX - LAMBDA_MIN) * (i / denom);
     const [r, g, b] = wavelengthToRGB(nm, 0.8);
     data[i * 4 + 0] = Math.round(r * 255);
     data[i * 4 + 1] = Math.round(g * 255);
@@ -85,8 +86,9 @@ export function buildSpectralRamp(width = 256) {
 export function createSpectralTexture(gl, width = 256) {
   const tex = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, tex);
+  // sized internal format (RGBA8) for consistent WebGL2 driver behaviour
   gl.texImage2D(
-    gl.TEXTURE_2D, 0, gl.RGBA, width, 1, 0,
+    gl.TEXTURE_2D, 0, gl.RGBA8, width, 1, 0,
     gl.RGBA, gl.UNSIGNED_BYTE, buildSpectralRamp(width)
   );
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);

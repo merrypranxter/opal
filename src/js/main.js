@@ -123,9 +123,13 @@ async function main() {
     const name = REGIME_KEYS[e.code];
     if (name) {
       state.regime = name;
-      active = await programFor(REGIMES[name].shader);
+      const prog = await programFor(REGIMES[name].shader);
+      // guard against out-of-order resolution from rapid key presses: only
+      // adopt this program if its regime is still the selected one
+      if (state.regime !== name) return;
+      active = prog;
       const r = REGIMES[name];
-      if (r.zoomBias !== undefined) state.targetZoom = r.zoomBias;
+      state.targetZoom = r.zoomBias ?? 0.0;   // reset zoom so it doesn't bleed across regimes
       updateOverlay();
     }
   });

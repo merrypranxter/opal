@@ -53,10 +53,22 @@ export function voronoiDomain(x, y, jitter = 1) {
 export function domainParams(id, baseD, spreadD, randomness) {
   const h = hash21(id[0], id[1]);
   const ho = hash21(id[0] + 3.1, id[1] + 9.7);
-  const hs = hash21(id[0] + 7.3, id[1] - 2.2);
+  const hz = hash21(id[0] - 1.7, id[1] + 5.3);
+  const hs = hash21(id[0] + 7.3, id[1] + 7.3);   // mirrors GLSL hash21(id + 7.3)
+  // Mirror the GLSL parameter *formulas* (src/glsl/lib/voronoi.glsl). The hash
+  // primitives differ between CPU and GPU, so values are not bit-identical to a
+  // given on-screen pixel — but the mappings (ranges, smoothstep bounds) match,
+  // so the statistics the examples/tests rely on line up with the renderer.
   return {
     d: baseD + (h - 0.5) * 2 * spreadD * randomness,
     orient: ho * Math.PI * 2,
-    strength: Math.max(0, Math.min(1, (hs - 0.15 * randomness) * 2)),
+    tiltBias: (hz - 0.5) * randomness,
+    strength: smoothstep(0.15 * randomness, 0.35 + 0.4 * (1 - randomness), hs),
   };
+}
+
+// GLSL-style smoothstep, so the CPU strength curve matches the shader's.
+function smoothstep(edge0, edge1, x) {
+  const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0 || 1e-6)));
+  return t * t * (3 - 2 * t);
 }

@@ -39,7 +39,8 @@ vec2 viewTilt() {
 // reuse the opal flash (compact form)
 vec3 opalFlash(DomainParams dp, vec2 tilt) {
     vec2 axis = vec2(cos(dp.orient), sin(dp.orient));
-    float align = dot(normalize(tilt + 1e-4), axis);
+    // safe normalize: guard the zero-length tilt against 0/0 -> NaN
+    float align = dot(tilt / max(length(tilt), 1e-4), axis);
     float theta = clamp(0.5 + 0.5 * align * length(tilt) + dp.tiltBias, 0.04, 0.97);
     float sinT  = sin(theta * 0.5 * PI);
     float peak  = braggWavelength(dp.d, N_OPAL, sinT, dp.order);

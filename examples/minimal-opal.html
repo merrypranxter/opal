@@ -57,7 +57,7 @@ void main(){
   // per-domain spacing + orientation -> Bragg wavelength at this tilt
   float dd = 180. + h21(id)*160.;          // 180..340 nm
   float ori = h21(id+3.1)*6.283;
-  float align = dot(normalize(tilt+1e-4), vec2(cos(ori),sin(ori)));
+  float align = dot(tilt/max(length(tilt),1e-4), vec2(cos(ori),sin(ori)));
   float theta = clamp(.5+.5*align*length(tilt), .05,.95);
   float lambda = 2.*dd*1.44*sin(theta*1.5708);   // 2 d n sinθ
 

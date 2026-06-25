@@ -27,7 +27,8 @@ vec2 viewTilt() {
 vec3 opalFlash(DomainParams dp, vec2 tilt) {
     // angle the tilt makes with this domain's lattice orientation
     vec2 axis = vec2(cos(dp.orient), sin(dp.orient));
-    float align = dot(normalize(tilt + 1e-4), axis);
+    // safe normalize: guard the zero-length tilt (centred view) against 0/0 -> NaN
+    float align = dot(tilt / max(length(tilt), 1e-4), axis);
     // map tilt magnitude + alignment + per-domain bias into sinθ in (0,1)
     float theta = clamp(0.5 + 0.5 * align * length(tilt) + dp.tiltBias, 0.04, 0.97);
     float sinT  = sin(theta * 0.5 * PI);
